@@ -22,8 +22,8 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     TrafficTrend: typeof import('./components/TrafficTrend.vue')['default']
-    UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_aefe61e4e05cc4952a44da9db2bcea95/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
-    UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_aefe61e4e05cc4952a44da9db2bcea95/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
-    UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_aefe61e4e05cc4952a44da9db2bcea95/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
+    UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
+    UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
+    UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
   }
 }
