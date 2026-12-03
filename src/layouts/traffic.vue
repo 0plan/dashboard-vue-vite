@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Globe, LogOut, Moon, Sun } from 'lucide-vue-next'
+import { ChevronRight, Globe, Grid, LogOut, Menu, Moon, Sun, User } from 'lucide-vue-next'
+import { isDark, toggleDark } from '~/composables/dark'
 import { managementPage } from '~/console/menu'
 import { demoSignedIn, signOutDemo } from '~/modules/demo-session'
 import { preferredLanguage } from '~/modules/i18n'
@@ -9,6 +10,25 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const consolePage = computed(() => route.name === 'dashboard' || managementPage(route.path))
+
+const railOpen = ref(true)
+function setRail(open: boolean) {
+  railOpen.value = open
+}
+
+const breadcrumb = computed(() => {
+  const parts: string[] = []
+  if (route.name === 'dashboard') {
+    parts.push(t('common.home'))
+  }
+  else if (managementPage(route.path)) {
+    parts.push(t('common.home'))
+    const page = managementPage(route.path)
+    if (page)
+      parts.push(t(page.key))
+  }
+  return parts
+})
 
 function logout() {
   signOutDemo()
@@ -24,26 +44,58 @@ useHead(() => ({
   <div class="traffic-shell">
     <header class="traffic-header">
       <nav class="traffic-width traffic-bar">
-        <RouterLink class="traffic-brand" to="/">
-          <img :src="isDark ? '/favicon-dark.svg' : '/favicon.svg'" alt="" width="28" height="28">
-          {{ t('common.appName') }} <span>{{ t('common.workspace') }}</span>
-        </RouterLink>
+        <div class="traffic-lead">
+          <button type="button" class="traffic-rail-toggle" :aria-label="t('common.sidebar')" @click="setRail(!railOpen)">
+            <Menu class="traffic-icon" />
+          </button>
+          <RouterLink class="traffic-brand" to="/">
+            <img :src="isDark ? '/favicon-dark.svg' : '/favicon.svg'" alt="" width="28" height="28">
+            <span>{{ t('common.appName') }}</span>
+            <span>{{ t('common.workspace') }}</span>
+          </RouterLink>
+          <button type="button" class="traffic-app-switcher" :aria-label="t('common.appSwitcher')" title="App switcher">
+            <Grid class="traffic-icon" />
+          </button>
+        </div>
+        <div v-if="breadcrumb.length" class="traffic-breadcrumb">
+          <RouterLink to="/" :aria-label="t('common.home')" class="traffic-crumb">{{ t('common.home') }}</RouterLink>
+          <ChevronRight class="traffic-crumb-sep" />
+          <span v-if="breadcrumb.length > 1" class="traffic-crumb current">{{ breadcrumb[breadcrumb.length - 1] }}</span>
+        </div>
         <div class="traffic-actions">
+          <div v-if="demoSignedIn" class="traffic-sidebar-toggle hidden sm:flex items-center gap-2">
+            <span class="traffic-label">{{ t('common.sidebar') }}</span>
+            <button
+              role="switch"
+              :aria-checked="railOpen"
+              :title="railOpen ? t('common.collapse') : t('common.expand')"
+              class="traffic-sidebar-switch"
+              @click="setRail(!railOpen)"
+            >
+              <span class="traffic-switch-thumb" />
+            </button>
+          </div>
           <UButton variant="ghost" square :aria-label="t('common.theme')" :title="t('common.theme')" @click="toggleDark()">
-            <Sun v-if="isDark" />
-            <Moon v-else />
+            <Sun v-if="isDark" class="traffic-icon" />
+            <Moon v-else class="traffic-icon" />
           </UButton>
           <UButton variant="ghost" square :aria-label="t('common.language')" :title="t('common.language')" @click="preferredLanguage = preferredLanguage === 'en' ? 'ko' : 'en'">
-            <Globe />
+            <Globe class="traffic-icon" />
           </UButton>
-          <UButton v-if="demoSignedIn" variant="ghost" :aria-label="t('common.signOut')" :title="t('common.signOut')" @click="logout">
-            <LogOut /><span>{{ t('common.signOut') }}</span>
-          </UButton>
+          <div v-if="demoSignedIn" class="traffic-user flex items-center gap-2">
+            <div class="traffic-avatar">
+              <User class="traffic-icon traffic-avatar-icon" />
+            </div>
+            <span class="traffic-user-name hidden sm:inline">{{ t('common.admin') }}</span>
+            <UButton variant="ghost" square :aria-label="t('common.signOut')" :title="t('common.signOut')" @click="logout">
+              <LogOut class="traffic-icon" />
+            </UButton>
+          </div>
         </div>
       </nav>
     </header>
     <main class="traffic-width traffic-main">
-      <ConsoleLayout v-if="demoSignedIn && consolePage" :path="route.path" :text="key => t(`common.${key}`)">
+      <ConsoleLayout v-if="demoSignedIn && consolePage" :path="route.path" :text="key => t(`common.${key}`)" :rail-open="railOpen" @update:rail-open="setRail">
         <RouterView />
       </ConsoleLayout>
       <RouterView v-else />
@@ -95,18 +147,141 @@ useHead(() => ({
   --border: #494949;
   --input: #858585;
 }
-.traffic-actions button {
+
+/* Header */
+.traffic-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.traffic-bar {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
-.traffic-actions svg {
+.traffic-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.traffic-rail-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.traffic-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 750;
+  font-size: 18px;
+  text-decoration: none;
+  color: inherit;
+}
+.traffic-brand img {
+  flex: none;
+}
+.traffic-brand span {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.traffic-app-switcher {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+/* Breadcrumb */
+.traffic-breadcrumb {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  justify-content: center;
+  min-width: 0;
+}
+.traffic-crumb {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.traffic-crumb:hover {
+  color: var(--foreground);
+}
+.traffic-crumb.current {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.traffic-crumb-sep {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+/* Actions */
+.traffic-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.traffic-actions button,
+.traffic-actions .traffic-sidebar-switch {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+.traffic-sidebar-toggle {
+  gap: 2px;
+}
+.traffic-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.traffic-sidebar-switch {
+  position: relative;
+  display: inline-flex;
+  width: 36px;
+  height: 20px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: var(--primary);
+  border-radius: 9999px;
+}
+.traffic-switch-thumb {
+  display: block;
   width: 18px;
   height: 18px;
-  flex-shrink: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  transform: translateX(16px);
+  transition: transform 0.2s;
 }
 .traffic-actions button:hover,
 .traffic-period button:not([aria-pressed='true']):hover {
   background: var(--accent);
 }
+
 .traffic-field label {
   font-size: 14px;
   font-weight: 500;
@@ -124,5 +299,46 @@ useHead(() => ({
 }
 .traffic-submit:hover {
   background: color-mix(in srgb, var(--primary) 90%, var(--card));
+}
+
+.traffic-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.traffic-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.traffic-avatar-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--muted-foreground);
+}
+.traffic-user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.hidden {
+  display: none;
+}
+@media (min-width: 640px) {
+  .sm\:flex {
+    display: flex;
+  }
+}
+@media (min-width: 1024px) {
+  .hidden.sm\:flex {
+    display: flex;
+  }
+  .hidden.sm\:inline {
+    display: inline;
+  }
 }
 </style>
