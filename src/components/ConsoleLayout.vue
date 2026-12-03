@@ -156,6 +156,7 @@ function followLink(event: MouseEvent) {
 }
 .dark .console-layout {
   --rail-bg: #151515;
+  --rail-active: #4a4a4a;
 }
 
 /* Sidebar rail (desktop) */
@@ -199,8 +200,7 @@ function followLink(event: MouseEvent) {
 .console-tree {
   padding: 12px 9px;
 }
-.console-tree :is(a, summary),
-.console-shortcuts a {
+.console-tree :is(a, summary) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -216,7 +216,6 @@ function followLink(event: MouseEvent) {
   font-weight: 650;
 }
 .console-tree :is(a, summary):hover,
-.console-shortcuts a:hover,
 .rail-toggle > summary:hover {
   background: var(--rail-hover);
 }
@@ -227,8 +226,7 @@ function followLink(event: MouseEvent) {
   color: var(--foreground);
   font-weight: 650;
 }
-.console-tree a[aria-current='page'],
-.console-shortcuts :is(a[aria-current='page'], a[data-selected='true']) {
+.console-tree a[aria-current='page'] {
   background: var(--rail-active);
   color: var(--foreground);
   font-weight: 650;
@@ -255,20 +253,17 @@ function followLink(event: MouseEvent) {
   color: var(--rail-muted);
 }
 
-.console-mobile-toggle,
-.drawer-title button {
+.console-mobile-toggle {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  cursor: pointer;
-}
-.console-mobile-toggle {
   margin-inline-start: -8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--card);
   color: var(--foreground);
+  cursor: pointer;
 }
 .console-drawer {
   position: fixed;
@@ -313,8 +308,7 @@ function followLink(event: MouseEvent) {
   .console-rail {
     display: block;
   }
-  .console-mobile-toggle,
-  .console-drawer:popover-open {
+  .console-mobile-toggle {
     display: none;
   }
   .console-body {

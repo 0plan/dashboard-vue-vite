@@ -63,18 +63,6 @@ useHead(() => ({
           <span v-if="breadcrumb.length > 1" class="traffic-crumb current">{{ breadcrumb[breadcrumb.length - 1] }}</span>
         </div>
         <div class="traffic-actions">
-          <div v-if="demoSignedIn" class="traffic-sidebar-toggle hidden sm:flex items-center gap-2">
-            <span class="traffic-label">{{ t('common.sidebar') }}</span>
-            <button
-              role="switch"
-              :aria-checked="railOpen"
-              :title="railOpen ? t('common.collapse') : t('common.expand')"
-              class="traffic-sidebar-switch"
-              @click="setRail(!railOpen)"
-            >
-              <span class="traffic-switch-thumb" />
-            </button>
-          </div>
           <UButton variant="ghost" square :aria-label="t('common.theme')" :title="t('common.theme')" @click="toggleDark()">
             <Sun v-if="isDark" class="traffic-icon" />
             <Moon v-else class="traffic-icon" />
@@ -245,37 +233,10 @@ useHead(() => ({
   align-items: center;
   gap: 2px;
 }
-.traffic-actions button,
-.traffic-actions .traffic-sidebar-switch {
+.traffic-actions button {
   min-width: 44px;
   height: 44px;
   border-radius: 6px;
-}
-.traffic-sidebar-toggle {
-  gap: 2px;
-}
-.traffic-label {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.traffic-sidebar-switch {
-  position: relative;
-  display: inline-flex;
-  width: 36px;
-  height: 20px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  background: var(--primary);
-  border-radius: 9999px;
-}
-.traffic-switch-thumb {
-  display: block;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: currentColor;
-  transform: translateX(16px);
-  transition: transform 0.2s;
 }
 .traffic-actions button:hover,
 .traffic-period button:not([aria-pressed='true']):hover {

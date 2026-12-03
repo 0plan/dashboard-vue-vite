@@ -4,6 +4,8 @@ theme: Toggle theme
 language: Change language
 signOut: Sign Out
 loading: Loading…
+sidebar: Sidebar
+appSwitcher: App switcher
 console: Admin console
 home: Admin overview
 members: Member management
