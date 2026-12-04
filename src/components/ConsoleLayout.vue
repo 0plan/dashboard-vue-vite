@@ -1,73 +1,99 @@
 <script setup lang="ts">
-import { menu } from '~/console/menu'
+import { ChevronRight } from 'lucide-vue-next'
+import { isDark } from '~/composables/dark'
+import { managementPage, menu } from '~/console/menu'
 
-const props = defineProps<{ path: string, text: (key: string) => string }>()
-const rail = ref<HTMLDetailsElement>()
-const drawer = ref<HTMLElement>()
-const group = computed(() => menu.find(item => item.pages.some(page => page.path === props.path)))
-onMounted(() => {
+const props = defineProps<{
+  path: string
+  text: (key: string) => string
+}>()
+
+const activePage = computed(() => managementPage(props.path))
+
+function isGroupActive(item: typeof menu[number]) {
+  return item.pages.some(child => child.key === activePage.value?.key)
+}
+
+function groupOpen(key: string) {
   try {
-    if (rail.value)
-      rail.value.open = localStorage.getItem('console.sidebar') !== 'closed'
+    return localStorage.getItem(`console.group.${key}`) !== 'closed'
   }
-  catch { /* Native disclosure still works without storage. */ }
-})
-function setRail(open: boolean) {
-  if (rail.value)
-    rail.value.open = open
+  catch { return true }
+}
+
+function toggleGroup(event: Event, key: string) {
+  event.preventDefault()
   try {
-    localStorage.setItem('console.sidebar', open ? 'open' : 'closed')
+    const isOpen = groupOpen(key)
+    localStorage.setItem(`console.group.${key}`, isOpen ? 'closed' : 'open')
   }
   catch { /* Optional preference. */ }
-}
-function followLink(event: MouseEvent) {
-  if ((event.target as Element).closest('a'))
-    drawer.value?.hidePopover()
 }
 </script>
 
 <template>
-  <div class="console-layout">
-    <aside class="console-rail">
-      <div class="console-sticky">
-        <details ref="rail" class="rail-toggle" open>
-          <summary @click.prevent="setRail(!rail?.open)">
-            <strong aria-hidden="true">{{ text('console') }}</strong><ConsoleIcon name="panel" />
-            <span class="rail-close-label sr-only">{{ text('collapse') }}</span>
-            <span class="rail-open-label sr-only">{{ text('expand') }}</span>
-          </summary>
-          <ConsoleTree :path="path" :text="text" />
-        </details>
-        <nav class="console-shortcuts" :aria-label="text('console')">
-          <RouterLink to="/dashboard" :title="text('home')" :aria-label="text('home')">
-            <ConsoleIcon name="home" />
-          </RouterLink>
-          <RouterLink
-            v-for="item in menu" :key="item.key" :to="item.pages[0].path" :title="text(item.key)"
-            :aria-label="text(item.key)" :data-selected="group?.key === item.key" @click="setRail(true)"
+  <UDashboardSidebar
+    class="console-sidebar"
+    collapsible
+    :toggle="false"
+    :default-size="15"
+    :min-size="12"
+    :max-size="20"
+    :collapsed-size="4"
+  >
+    <template #header="{ collapsed }">
+      <RouterLink to="/dashboard" class="console-brand" :aria-label="text('appName')">
+        <img :src="isDark ? '/favicon-dark.svg' : '/favicon.svg'" alt="" width="28" height="28">
+        <span v-if="!collapsed">{{ text('appName') }}</span>
+      </RouterLink>
+    </template>
+
+    <template #default="{ collapsed }">
+      <nav class="console-nav" :class="{ 'is-compact': collapsed }" :aria-label="text('console')">
+        <RouterLink
+          to="/dashboard"
+          class="console-nav-link"
+          :class="{ 'is-active': path === '/dashboard' }"
+          :aria-current="path === '/dashboard' ? 'page' : undefined"
+          :title="collapsed ? text('home') : undefined"
+        >
+          <ConsoleIcon name="home" />
+          <span v-if="!collapsed" class="console-nav-label">{{ text('home') }}</span>
+        </RouterLink>
+
+        <details
+          v-for="item in menu"
+          :key="item.key"
+          class="console-nav-group"
+          :open="groupOpen(item.key)"
+          @toggle="(e) => toggleGroup(e, item.key)"
+        >
+          <summary
+            class="console-nav-link"
+            :class="{ 'is-group-active': isGroupActive(item) }"
+            :title="collapsed ? text(item.key) : undefined"
+            @click.prevent
           >
             <ConsoleIcon :name="item.key" />
-          </RouterLink>
-        </nav>
-      </div>
-    </aside>
-    <div class="console-body">
-      <div class="console-trail">
-        <button type="button" class="console-mobile-toggle" popovertarget="console-drawer" :aria-label="text('openMenu')">
-          <ConsoleIcon name="menu" />
-        </button>
-        <span>{{ text('console') }}</span><span aria-hidden="true">/</span><strong>{{ text(group?.key ?? 'home') }}</strong>
-      </div>
-      <slot />
-    </div>
-    <aside id="console-drawer" ref="drawer" popover="auto" :aria-label="text('console')" class="console-drawer" @click="followLink">
-      <div class="drawer-title">
-        <strong>{{ text('console') }}</strong>
-        <button type="button" popovertarget="console-drawer" popovertargetaction="hide" :aria-label="text('closeMenu')">
-          <ConsoleIcon name="close" />
-        </button>
-      </div>
-      <ConsoleTree :path="path" :text="text" />
-    </aside>
-  </div>
+            <span v-if="!collapsed" class="console-nav-label">{{ text(item.key) }}</span>
+            <ChevronRight v-if="!collapsed" class="console-nav-chevron" aria-hidden="true" />
+          </summary>
+          <ul class="console-nav-list">
+            <li v-for="page in item.pages" :key="page.key">
+              <RouterLink
+                :to="page.path"
+                class="console-nav-link console-nav-child"
+                :class="{ 'is-active': page.path === path }"
+                :aria-current="page.path === path ? 'page' : undefined"
+                :title="collapsed ? text(page.key) : undefined"
+              >
+                <i v-if="collapsed" class="console-nav-dot" aria-hidden="true" />
+                <span v-if="!collapsed" class="console-nav-label">{{ text(page.key) }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </details>
+      </nav>
+    </template>
+  </UDashboardSidebar>
 </template>
