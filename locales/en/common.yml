@@ -1,5 +1,7 @@
 appName: Web Traffic Dashboard
 workspace: Admin workspace
+admin: Administrator
+breadcrumb: Breadcrumb
 theme: Toggle theme
 language: Change language
 signOut: Sign Out

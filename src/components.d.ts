@@ -24,6 +24,11 @@ declare module 'vue' {
     TrafficTrend: typeof import('./components/TrafficTrend.vue')['default']
     UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
+    UDashboardGroup: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/DashboardGroup.vue')['default']
+    UDashboardNavbar: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/DashboardNavbar.vue')['default']
+    UDashboardSidebar: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/DashboardSidebar.vue')['default']
+    UDashboardSidebarCollapse: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/DashboardSidebarCollapse.vue')['default']
+    UDashboardSidebarToggle: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/DashboardSidebarToggle.vue')['default']
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.1_c99fecd00e0c4511e4eeb9968ecfd5f8/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
   }
 }
