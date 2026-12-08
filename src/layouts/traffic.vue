@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ChevronRight, Globe, LogOut, Menu, Moon, PanelLeft, Sun, User } from 'lucide-vue-next'
+import { ChevronRight, Globe, LogOut, Moon, PanelLeft, Sun, User } from 'lucide-vue-next'
 import { isDark, toggleDark } from '~/composables/dark'
-import { managementPage } from '~/console/menu'
+import { managementPage, menu } from '~/console/menu'
 import { demoSignedIn, signOutDemo } from '~/modules/demo-session'
 import { preferredLanguage } from '~/modules/i18n'
 import '~/styles/dashboard.css'
@@ -11,6 +11,7 @@ const router = useRouter()
 const route = useRoute()
 const consolePage = computed(() => route.name === 'dashboard' || Boolean(managementPage(route.path)))
 const activePage = computed(() => managementPage(route.path))
+const activeGroup = computed(() => menu.find(group => group.pages.some(page => page.key === activePage.value?.key)))
 
 function logout() {
   signOutDemo()
@@ -30,10 +31,12 @@ useHead(() => ({
         <UDashboardNavbar class="traffic-navbar" :toggle="false">
           <template #leading>
             <UDashboardSidebarCollapse :icon="PanelLeft" class="hidden lg:inline-flex" />
-            <UDashboardSidebarToggle :icon="Menu" class="lg:hidden" />
+            <UDashboardSidebarToggle :icon="PanelLeft" class="lg:hidden" />
             <nav class="console-crumbs" :aria-label="t('common.breadcrumb')">
+              <RouterLink to="/dashboard" class="console-crumb">{{ t('common.console') }}</RouterLink>
+              <ChevronRight class="console-crumb-sep" aria-hidden="true" />
               <template v-if="activePage">
-                <RouterLink to="/dashboard" class="console-crumb">{{ t('common.home') }}</RouterLink>
+                <span class="console-crumb">{{ t(`common.${activeGroup!.key}`) }}</span>
                 <ChevronRight class="console-crumb-sep" aria-hidden="true" />
                 <span class="console-crumb is-current" aria-current="page">{{ t(`common.${activePage.key}`) }}</span>
               </template>
@@ -62,10 +65,6 @@ useHead(() => ({
         <main class="traffic-dashboard-main">
           <div class="traffic-dashboard-content">
             <RouterView />
-            <footer class="traffic-footer">
-              <span>{{ t('common.appName') }}</span>
-              <a href="https://github.com/0plan/dashboard-vue-vite" target="_blank" rel="noreferrer">GitHub</a>
-            </footer>
           </div>
         </main>
       </div>
@@ -76,6 +75,7 @@ useHead(() => ({
           <RouterLink class="traffic-brand" to="/">
             <img :src="isDark ? '/favicon-dark.svg' : '/favicon.svg'" alt="" width="28" height="28">
             <span>{{ t('common.appName') }}</span>
+            <span>{{ t('common.workspace') }}</span>
           </RouterLink>
           <div class="traffic-actions">
             <UButton variant="ghost" square :aria-label="t('common.theme')" :title="t('common.theme')" @click="toggleDark()">
@@ -102,6 +102,7 @@ useHead(() => ({
 <style>
 .traffic-shell {
   color-scheme: light;
+  --ui-header-height: 56px;
   --background: #f7f7f7;
   --foreground: #242424;
   --card: #fff;
@@ -163,10 +164,15 @@ useHead(() => ({
   min-width: 0;
   overflow-y: auto;
 }
+/* Same body gutter as vrtn .console-body. */
 .traffic-dashboard-content {
-  width: min(100% - 32px, 1184px);
-  margin-inline: auto;
-  padding: 8px 0 40px;
+  min-width: 0;
+  padding: 0 clamp(16px, 3.5vw, 56px) 40px;
+}
+@media (min-width: 1024px) {
+  .traffic-dashboard-content {
+    padding-top: 6px;
+  }
 }
 
 /* Header */
@@ -230,6 +236,12 @@ useHead(() => ({
 .console-crumb.is-current {
   color: var(--foreground);
   font-weight: 600;
+}
+/* Keep the header on one line: show only the current page. */
+@media (max-width: 699px) {
+  .console-crumbs > :not(:last-child) {
+    display: none;
+  }
 }
 .console-crumb-sep {
   width: 14px;

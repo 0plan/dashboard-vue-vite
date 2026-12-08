@@ -36,7 +36,7 @@ function toggleGroup(event: Event, key: string) {
     class="console-sidebar"
     collapsible
     :toggle="false"
-    :default-size="15"
+    :default-size="16"
     :min-size="12"
     :max-size="20"
     :collapsed-size="4"
@@ -49,6 +49,9 @@ function toggleGroup(event: Event, key: string) {
     </template>
 
     <template #default="{ collapsed }">
+      <p v-if="!collapsed" class="console-nav-heading">
+        {{ text('console') }}
+      </p>
       <nav class="console-nav" :class="{ 'is-compact': collapsed }" :aria-label="text('console')">
         <RouterLink
           to="/dashboard"
