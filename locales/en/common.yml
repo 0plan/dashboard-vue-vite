@@ -1,9 +1,13 @@
 appName: Web Traffic Dashboard
 workspace: Admin workspace
+admin: Administrator
+breadcrumb: Breadcrumb
 theme: Toggle theme
 language: Change language
 signOut: Sign Out
 loading: Loading…
+sidebar: Sidebar
+appSwitcher: App switcher
 console: Admin console
 home: Admin overview
 members: Member management
@@ -28,4 +32,8 @@ empty: No items match these filters.
 reset: Clear filters
 saved: Changes saved.
 invalid: Changes could not be saved. Check the values and try again.
+rowsPerPage: Rows per page
+prev: Previous
+next: Next
+of: of
 demoNote: Sample data · Changes apply only to this signed-in session.
